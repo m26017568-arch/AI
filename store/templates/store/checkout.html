@@ -1,0 +1,81 @@
+{% extends "store/base.html" %}
+{% block title %}Checkout — {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="container page-section">
+  <a href="{% url 'store:cart_detail' %}" class="back-link">&larr; Back to Bag</a>
+  <h1 class="page-title">Checkout</h1>
+
+  <div class="cart-layout">
+    <form method="post" class="checkout-form" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="flash flash-error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="form-card">
+        <h2 class="summary-title">Delivery Details</h2>
+
+        <div class="field-group">
+          <label for="{{ form.customer_name.id_for_label }}" class="field-label">{{ form.customer_name.label }}</label>
+          {{ form.customer_name }}
+          {% if form.customer_name.errors %}
+            <p class="field-error">{{ form.customer_name.errors|join:", " }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field-group">
+          <label for="{{ form.phone.id_for_label }}" class="field-label">{{ form.phone.label }}</label>
+          {{ form.phone }}
+          {% if form.phone.errors %}
+            <p class="field-error">{{ form.phone.errors|join:", " }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field-group">
+          <label for="{{ form.address.id_for_label }}" class="field-label">{{ form.address.label }}</label>
+          {{ form.address }}
+          {% if form.address.errors %}
+            <p class="field-error">{{ form.address.errors|join:", " }}</p>
+          {% endif %}
+        </div>
+
+        <div class="cod-box">
+          <span class="cod-badge">COD</span>
+          <div>
+            <strong>Cash on Delivery (PKR)</strong>
+            <p>Pay <strong>{{ formatted_cart_total }}</strong> in cash when your order is delivered to your door.</p>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-dark btn-lg btn-full">Place Order &middot; {{ formatted_cart_total }}</button>
+      </div>
+    </form>
+
+    <aside class="summary-card">
+      <h2 class="summary-title">Your Order</h2>
+      <ul class="mini-order-list">
+        {% for item in cart_items %}
+          <li class="mini-order-item">
+            <div>
+              <strong>{{ item.product.name }}</strong>
+              <span class="mini-order-meta">Size {{ item.size }} &times; {{ item.quantity }}</span>
+            </div>
+            <span>{{ item.formatted_line_total }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="summary-divider"></div>
+      <div class="summary-row">
+        <span>Delivery</span>
+        <span>Free</span>
+      </div>
+      <div class="summary-row summary-total">
+        <span>Total (COD)</span>
+        <span>{{ formatted_cart_total }}</span>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

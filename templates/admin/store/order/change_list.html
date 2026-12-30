@@ -1,0 +1,25 @@
+{% extends "admin/change_list.html" %}
+
+{% block content_title %}
+  {{ block.super }}
+  {% if store_metrics %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0 18px;">
+      <div style="border: 1px solid var(--hairline-color, #ddd); border-radius: 6px; padding: 12px 14px; background: var(--body-bg, #fff);">
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--body-quiet-color, #666);">Total Orders</div>
+        <div style="font-size: 22px; font-weight: 600; margin-top: 4px; color: var(--body-fg, #111);">{{ store_metrics.total_orders }}</div>
+      </div>
+      <div style="border: 1px solid var(--hairline-color, #ddd); border-radius: 6px; padding: 12px 14px; background: var(--body-bg, #fff);">
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--body-quiet-color, #666);">Pending</div>
+        <div style="font-size: 22px; font-weight: 600; margin-top: 4px; color: var(--body-fg, #111);">{{ store_metrics.pending_orders }}</div>
+      </div>
+      <div style="border: 1px solid var(--hairline-color, #ddd); border-radius: 6px; padding: 12px 14px; background: var(--body-bg, #fff);">
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--body-quiet-color, #666);">Total Sales</div>
+        <div style="font-size: 20px; font-weight: 600; margin-top: 4px; color: var(--body-fg, #111);">{{ store_metrics.formatted_total_sales }}</div>
+      </div>
+      <div style="border: 1px solid var(--hairline-color, #ddd); border-radius: 6px; padding: 12px 14px; background: var(--body-bg, #fff);">
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--body-quiet-color, #666);">Delivered Sales</div>
+        <div style="font-size: 20px; font-weight: 600; margin-top: 4px; color: var(--body-fg, #111);">{{ store_metrics.formatted_delivered_sales }}</div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

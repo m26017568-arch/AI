@@ -1,0 +1,77 @@
+{% extends "store/base.html" %}
+{% block title %}{{ product.name }} — {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="container page-section">
+  <a href="{% url 'store:product_list' %}" class="back-link">&larr; Back to Collection</a>
+
+  <div class="detail-grid">
+    <div class="detail-image-wrap">
+      <img
+        src="{{ product.image_url }}"
+        alt="{{ product.name }}"
+        class="detail-image"
+        onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 800%22%3E%3Crect width=%22600%22 height=%22800%22 fill=%22%23EAE5DE%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%236E6860%22 font-family=%22sans-serif%22 font-size=%2224%22%3Eframe and form%3C/text%3E%3C/svg%3E';"
+      >
+    </div>
+
+    <div class="detail-info">
+      <p class="eyebrow">{{ product.get_category_display }}</p>
+      <h1 class="detail-title">{{ product.name }}</h1>
+      <p class="detail-price">{{ product.formatted_price }}</p>
+
+      {% if product.description %}
+        <p class="detail-description">{{ product.description }}</p>
+      {% endif %}
+
+      <form method="post" action="{% url 'store:cart_add' product.id %}" class="detail-form">
+        {% csrf_token %}
+
+        <div class="field-group">
+          <span class="field-label">Select Size</span>
+          <div class="size-options">
+            {% for size in product.size_list %}
+              <label class="size-option">
+                <input type="radio" name="size" value="{{ size }}"{% if forloop.first %} checked{% endif %}>
+                <span>{{ size }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="quantity" class="field-label">Quantity</label>
+          <input id="quantity" name="quantity" type="number" min="1" max="20" value="1" class="form-input qty-input">
+        </div>
+
+        <button type="submit" class="btn btn-dark btn-lg btn-full">Add to Bag</button>
+      </form>
+
+      <div class="detail-perks">
+        <p><strong>Cash on Delivery</strong> &mdash; pay in PKR when your parcel arrives.</p>
+        <p><strong>Free Delivery</strong> &mdash; nationwide shipping included.</p>
+      </div>
+    </div>
+  </div>
+
+  {% if related_products %}
+    <div class="related-section">
+      <h2 class="section-heading">You may also like</h2>
+      <div class="product-grid">
+        {% for item in related_products %}
+          <article class="product-card">
+            <a href="{{ item.get_absolute_url }}" class="product-image-wrap">
+              <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy" class="product-image">
+            </a>
+            <div class="product-meta">
+              <span class="product-category">{{ item.get_category_display }}</span>
+              <h3 class="product-title"><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h3>
+              <p class="product-price">{{ item.formatted_price }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

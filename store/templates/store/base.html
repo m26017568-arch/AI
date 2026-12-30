@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ store_name }} — Contemporary Clothing{% endblock %}</title>
+  <meta name="description" content="frame and form — minimalist contemporary clothing. Cash on Delivery across Pakistan in PKR.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'store/styles.css' %}">
+</head>
+<body>
+  <div class="announcement-bar">
+    Cash on Delivery across Pakistan &middot; Free Shipping &middot; Prices in {{ store_currency }}
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{% url 'store:product_list' %}" class="brand">{{ store_name }}</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="{% url 'store:product_list' %}" class="nav-link">Shop</a>
+        <a href="{% url 'store:cart_detail' %}" class="cart-link" aria-label="Shopping bag">
+          <span>Bag</span>
+          <span class="cart-badge{% if cart_item_count == 0 %} is-empty{% endif %}">{{ cart_item_count }}</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="container messages-wrap" role="status" aria-live="polite">
+      {% for message in messages %}
+        <div class="flash flash-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-brand">{{ store_name }}</p>
+        <p class="footer-note">Considered silhouettes for everyday wear. Delivered across Pakistan with Cash on Delivery.</p>
+      </div>
+      <div class="footer-links">
+        <a href="{% url 'store:product_list' %}">Collection</a>
+        <a href="{% url 'store:cart_detail' %}">Shopping Bag</a>
+        <a href="/admin/">Admin</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

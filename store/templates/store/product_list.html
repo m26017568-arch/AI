@@ -1,0 +1,76 @@
+{% extends "store/base.html" %}
+{% block title %}{{ store_name }} — Shop Collection{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <p class="eyebrow">Autumn / Everyday Essentials</p>
+    <h1 class="hero-title">Clean lines. Quiet structure.</h1>
+    <p class="hero-subtitle">Timeless clothing crafted in neutral palettes and easy silhouettes. Pay cash when your order arrives.</p>
+  </div>
+</section>
+
+<section class="container catalog-section">
+  <div class="catalog-toolbar">
+    <nav class="category-pills" aria-label="Filter by category">
+      <a href="{% url 'store:product_list' %}" class="pill{% if not active_category %} is-active{% endif %}">All</a>
+      {% for value, label in categories %}
+        <a href="{% url 'store:product_list' %}?category={{ value }}" class="pill{% if active_category == value %} is-active{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+
+    <form method="get" action="{% url 'store:product_list' %}" class="search-form" role="search">
+      {% if active_category %}
+        <input type="hidden" name="category" value="{{ active_category }}">
+      {% endif %}
+      <input
+        type="search"
+        name="q"
+        value="{{ search_query }}"
+        placeholder="Search pieces..."
+        aria-label="Search products"
+        class="search-input"
+      >
+      <button type="submit" class="btn btn-outline btn-sm">Search</button>
+    </form>
+  </div>
+
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        <article class="product-card">
+          <a href="{{ product.get_absolute_url }}" class="product-image-wrap">
+            <img
+              src="{{ product.image_url }}"
+              alt="{{ product.name }}"
+              loading="lazy"
+              class="product-image"
+              onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 800%22%3E%3Crect width=%22600%22 height=%22800%22 fill=%22%23EAE5DE%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%236E6860%22 font-family=%22sans-serif%22 font-size=%2224%22%3Eframe and form%3C/text%3E%3C/svg%3E';"
+            >
+          </a>
+          <div class="product-meta">
+            <span class="product-category">{{ product.get_category_display }}</span>
+            <h2 class="product-title">
+              <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+            </h2>
+            <p class="product-price">{{ product.formatted_price }}</p>
+          </div>
+          <form method="post" action="{% url 'store:cart_add' product.id %}" class="quick-add-form">
+            {% csrf_token %}
+            <input type="hidden" name="size" value="{{ product.size_list.0 }}">
+            <input type="hidden" name="quantity" value="1">
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="btn btn-dark btn-full">Add to Bag</button>
+          </form>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>No matching pieces found</h2>
+      <p>Try clearing your search or browsing another category.</p>
+      <a href="{% url 'store:product_list' %}" class="btn btn-dark">View All Pieces</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "store/base.html" %}
+{% block title %}Order #{{ order.id }} Confirmed — {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="container page-section">
+  <div class="confirmation-card">
+    <span class="status-pill status-{{ order.status }}">Order Received</span>
+    <h1 class="page-title confirmation-title">Thank you, {{ order.customer_name }}.</h1>
+    <p class="confirmation-subtitle">
+      Your order <strong>#{{ order.id }}</strong> has been placed with <strong>Cash on Delivery</strong>.
+      We will confirm your delivery by phone shortly.
+    </p>
+
+    <div class="confirmation-details">
+      <div>
+        <span class="detail-caption">Order Number</span>
+        <strong>#{{ order.id }}</strong>
+      </div>
+      <div>
+        <span class="detail-caption">Status</span>
+        <strong>{{ order.get_status_display }}</strong>
+      </div>
+      <div>
+        <span class="detail-caption">Payment</span>
+        <strong>{{ order.payment_method }}</strong>
+      </div>
+      <div>
+        <span class="detail-caption">Total Due</span>
+        <strong>{{ order.formatted_total }}</strong>
+      </div>
+    </div>
+
+    <div class="confirmation-block">
+      <h2 class="summary-title">Delivery Address</h2>
+      <p>{{ order.customer_name }}</p>
+      <p>{{ order.phone }}</p>
+      <p>{{ order.address }}</p>
+    </div>
+
+    <div class="confirmation-block">
+      <h2 class="summary-title">Items Ordered</h2>
+      <ul class="mini-order-list">
+        {% for item in order.items.all %}
+          <li class="mini-order-item">
+            <div>
+              <strong>{{ item.product_name }}</strong>
+              <span class="mini-order-meta">Size {{ item.size }} &times; {{ item.quantity }}</span>
+            </div>
+            <span>{{ item.formatted_line_total }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="summary-divider"></div>
+      <div class="summary-row summary-total">
+        <span>Total (Cash on Delivery)</span>
+        <span>{{ order.formatted_total }}</span>
+      </div>
+    </div>
+
+    <a href="{% url 'store:product_list' %}" class="btn btn-dark btn-lg">Continue Shopping</a>
+  </div>
+</section>
+{% endblock %}

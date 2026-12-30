@@ -1,0 +1,84 @@
+{% extends "store/base.html" %}
+{% block title %}Shopping Bag — {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="container page-section">
+  <h1 class="page-title">Shopping Bag</h1>
+
+  {% if cart_items %}
+    <div class="cart-layout">
+      <div class="cart-list">
+        {% for item in cart_items %}
+          <article class="cart-item">
+            <a href="{{ item.product.get_absolute_url }}" class="cart-thumb-wrap">
+              <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="cart-thumb">
+            </a>
+            <div class="cart-item-body">
+              <div class="cart-item-head">
+                <div>
+                  <h2 class="cart-item-title">
+                    <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+                  </h2>
+                  <p class="cart-item-meta">Size: {{ item.size }} &middot; {{ item.formatted_unit_price }}</p>
+                </div>
+                <p class="cart-item-total">{{ item.formatted_line_total }}</p>
+              </div>
+
+              <div class="cart-item-actions">
+                <form method="post" action="{% url 'store:cart_update' item.key %}" class="qty-form">
+                  {% csrf_token %}
+                  <label for="qty-{{ forloop.counter }}" class="sr-only">Quantity</label>
+                  <input
+                    id="qty-{{ forloop.counter }}"
+                    type="number"
+                    name="quantity"
+                    min="0"
+                    max="20"
+                    value="{{ item.quantity }}"
+                    class="form-input qty-input-sm"
+                  >
+                  <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                </form>
+
+                <form method="post" action="{% url 'store:cart_remove' item.key %}">
+                  {% csrf_token %}
+                  <button type="submit" class="text-danger-btn">Remove</button>
+                </form>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <aside class="summary-card">
+        <h2 class="summary-title">Order Summary</h2>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>{{ formatted_cart_total }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery</span>
+          <span>Free</span>
+        </div>
+        <div class="summary-row">
+          <span>Payment</span>
+          <span>Cash on Delivery</span>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <span>{{ formatted_cart_total }}</span>
+        </div>
+        <a href="{% url 'store:checkout' %}" class="btn btn-dark btn-lg btn-full">Proceed to Checkout</a>
+        <a href="{% url 'store:product_list' %}" class="btn btn-outline btn-full summary-secondary">Continue Shopping</a>
+      </aside>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>Your bag is empty</h2>
+      <p>Explore our collection to find something tailored to you.</p>
+      <a href="{% url 'store:product_list' %}" class="btn btn-dark">Browse Collection</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
